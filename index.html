@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafaiSetu — Report waste. Watch it get fixed.</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F8;--ink:#0B1F2A;--mute:#5A6B76;--line:#DDE4E9;--card:#fff;--green:#0E8F6B;--green-d:#0A6B50;--gold:#F5A524;--blue:#2563EB;--red:#D64545;--r:14px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.08;margin:0;letter-spacing:-.02em}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{position:sticky;top:0;z-index:20;background:#ffffffe6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:800 1.25rem 'Bricolage Grotesque';margin-right:auto;cursor:pointer;background:none;border:0;color:var(--ink);padding:0}
+#nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#nav button{background:none;border:0;padding:.5rem .8rem;border-radius:8px;font:500 .93rem 'DM Sans';color:var(--mute);cursor:pointer;white-space:nowrap}
+#nav button:hover{color:var(--ink);background:var(--bg)}#nav button.on{color:var(--ink);background:var(--bg);font-weight:700}#nav button.cta{background:var(--green);color:#fff;font-weight:700}#nav button.cta:hover{background:var(--green-d)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:.8rem 1.25rem;font:700 .95rem 'DM Sans';cursor:pointer;transition:.15s}
+.btn.p{background:var(--green);color:#fff}.btn.p:hover{background:var(--green-d)}.btn.p:disabled{opacity:.55;cursor:wait}
+.btn.o{background:#fff;border:1.5px solid var(--line);color:var(--ink)}.btn.o:hover{border-color:var(--ink)}
+.hero{padding:72px 0 56px}.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.1rem);font-weight:800}.hero h1 span{color:var(--green)}
+.lead{font-size:1.15rem;color:var(--mute);max-width:520px;margin:22px 0 30px}.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:28px;margin-top:38px;color:var(--mute);font-size:.9rem;flex-wrap:wrap}.trust b{display:block;color:var(--ink);font:800 1.6rem 'Bricolage Grotesque'}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:14px 14px 0 var(--gold),0 30px 60px -28px #0b1f2a55}
+.ph-top{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--mute)}
+.img{height:140px;border-radius:12px;margin:14px 0;background:linear-gradient(135deg,#cfd8dc,#b0bec5);position:relative;overflow:hidden}
+.img i{position:absolute;border-radius:6px;background:#78909c;bottom:0}.img i:nth-child(1){left:14%;width:26%;height:62%;background:#455a64}.img i:nth-child(2){left:44%;width:20%;height:38%}.img i:nth-child(3){left:68%;width:18%;height:50%;background:#607d8b}
+.chip{position:absolute;left:10px;top:10px;background:#fff;border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:700;z-index:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.s-routed{background:#FDECEC;color:#B02A2A}.s-in_progress{background:#FFF3DA;color:#8A5A00}.s-needs_review{background:#E3ECFF;color:#1E40AF}.s-resolved{background:#DDF4EA;color:#0A6B50}
+.sv{color:#fff}.sv-low{background:var(--green)}.sv-medium{background:var(--gold);color:#3a2700}.sv-high{background:#E5652A}.sv-critical{background:var(--red)}
+.steps{list-style:none;padding:0;margin:0}.steps li{display:flex;gap:12px;padding:0 0 16px;position:relative;font-size:.92rem}
+.steps li:before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;z-index:1}
+.steps li:after{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}.steps li:last-child:after{display:none}.steps li:last-child{padding-bottom:0}
+.steps li.d:before{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/70% no-repeat;border-color:var(--green)}
+.steps li.d:after{background:var(--green)}.steps li.c:before{border-color:var(--gold);box-shadow:0 0 0 4px #F5A52433}.steps li small{display:block;color:var(--mute)}.steps li:not(.d):not(.c){color:var(--mute)}
+section{padding:64px 0}.head{max-width:620px;margin-bottom:34px}.head h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800}.head p{color:var(--mute);font-size:1.05rem;margin:12px 0 0}
+.how{background:#fff;border-block:1px solid var(--line)}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.it{padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}.it .n{font:800 .95rem 'Bricolage Grotesque';color:var(--green);margin-bottom:26px;display:block}.it h3{font-size:1.2rem;margin-bottom:8px}.it p{margin:0;color:var(--mute);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+label.t{display:block;font-weight:700;font-size:.9rem;margin:18px 0 8px}label.t:first-child{margin-top:0}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #0E8F6B26}
+.drop{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;height:150px;border:2px dashed #b9c5cd;border-radius:12px;cursor:pointer;color:var(--mute);background:var(--bg);overflow:hidden;text-align:center}
+.drop:hover{border-color:var(--green)}.drop img{width:100%;height:100%;object-fit:cover}.drop input{display:none}
+#map{height:340px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.msg{padding:14px 16px;border-radius:12px;background:#E3F4EC;margin-top:16px;border:1px solid #BFE5D3}.msg.err{background:#FDECEC;border-color:#F3C3C3;color:#8B2323}
+.note{background:var(--ink);color:#fff;border:0}.note h3{font-size:1.35rem;margin-bottom:14px}.note li{margin:10px 0;color:#c9d6de}.note ul{padding-left:18px;margin:0}
+.row{display:grid;grid-template-columns:96px 1fr;gap:16px}.row img{width:96px;height:96px;object-fit:cover;border-radius:10px}.row .mt{color:var(--mute);font-size:.88rem}
+.wt{display:inline-flex;gap:6px;align-items:center;padding:4px 11px;border-radius:99px;border:1.5px solid var(--c);font-size:.84rem;margin:5px 6px 0 0;background:#fff}.wt i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}.wt small{color:var(--mute);font-size:.8rem}
+.mp{display:flex;gap:4px;margin:10px 0 4px;max-width:220px}.mp i{flex:1;height:5px;border-radius:9px;background:var(--line)}.mp i.on{background:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stats .card{margin:0;padding:18px}.stats b{display:block;font:800 2rem 'Bricolage Grotesque'}.stats span{color:var(--mute);font-size:.88rem}
+.dash{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.fil{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.fil button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:.35rem .9rem;font:500 .85rem 'DM Sans';cursor:pointer}.fil button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wr{display:grid;grid-template-columns:30px 1fr 50px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.wr:first-of-type{border-top:0}.rk{font:800 1.2rem 'Bricolage Grotesque';color:var(--mute)}
+.bar2{height:8px;border-radius:9px;background:var(--line);margin:7px 0 5px;overflow:hidden}.bar2 b{display:block;height:100%;border-radius:9px}.wr small{color:var(--mute)}.sc{font:800 1.4rem 'Bricolage Grotesque';text-align:right}
+.bin{border-radius:var(--r);background:#fff;border:1px solid var(--line);overflow:hidden}.bin .top{padding:22px;color:#fff}.bin h3{font-size:1.4rem}.bin .top p{margin:6px 0 0;opacity:.9;font-size:.92rem}.bin ul{margin:0;padding:18px 22px 22px 40px;color:var(--mute);font-size:.94rem}.bin li{margin:5px 0}
+.adm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem}.adm input,.adm select{width:auto;padding:.4rem .6rem;font-size:.85rem}
+footer{background:var(--ink);color:#9fb1bc;padding:34px 0;font-size:.9rem}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;box-shadow:0 14px 40px #0b1f2a66;transition:.35s;z-index:5000;max-width:92vw}#toast.on{transform:translate(-50%,0)}
+#splash{position:fixed;inset:0;z-index:9999;background:var(--ink);display:grid;place-items:center;transition:opacity .5s,visibility .5s}#splash.out{opacity:0;visibility:hidden}
+#splash div{text-align:center;color:#fff}#splash b{display:block;font:800 2.6rem 'Bricolage Grotesque',sans-serif;margin-top:14px}#splash span{color:#9fb1bc}
+.sp-bar{width:160px;height:3px;background:#ffffff22;border-radius:9px;margin:22px auto 0;overflow:hidden}.sp-bar i{display:block;height:100%;background:var(--gold);transform:translateX(-100%);animation:ld 1.1s ease forwards}
+@keyframes ld{to{transform:none}}
+@media(prefers-reduced-motion:reduce){.sp-bar i{animation:none;transform:none}#splash{transition:none}}
+@media(max-width:900px){.hero .wrap,.two,.dash{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.phone{box-shadow:0 30px 60px -28px #0b1f2a55}.logo span{display:none}}
+@media(max-width:520px){.g4{grid-template-columns:1fr}.row{grid-template-columns:72px 1fr}.row img{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Loading"><div>
+  <svg width="64" height="64" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0E8F6B"/><path d="M9 21c0-6 4-10 14-11-1 9-5 13-11 12M9 23c3-5 6-8 10-10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+  <b>SafaiSetu</b><span>Report waste. Watch it get fixed.</span><div class="sp-bar"><i></i></div>
+</div></div>
+<nav><div class="wrap">
+  <button class="logo" id="home"><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0E8F6B"/><path d="M9 21c0-6 4-10 14-11-1 9-5 13-11 12M9 23c3-5 6-8 10-10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span>SafaiSetu</span></button>
+  <div id="nav"></div>
+</div></nav>
+<main id="app"></main>
+<footer><div class="wrap"><span><b style="color:#fff">SafaiSetu</b> · AI-powered waste management for cleaner cities</span><span>Built for the hackathon</span></div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),app=$("#app");
+let token=localStorage.t||"",me=null,view="home",charts={};
+const CENTER=[26.4499,80.3319]; // Kanpur — change if needed
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pretty=s=>(s||"pending").replaceAll("_"," ");const cap=s=>{s=pretty(s);return s[0].toUpperCase()+s.slice(1)};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3800)};
+const say=(t,bad)=>$("#m").innerHTML=`<div class="msg ${bad?"err":""}">${esc(t)}</div>`;
+const page=h=>`<section><div class="wrap">${h}</div></section>`;
+async function api(p,body){const r=await fetch("/api/"+p,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:token},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Something went wrong");return d}
+const shrink=f=>new Promise(res=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};i.src=URL.createObjectURL(f)});
+const STAGE={needs_review:1,routed:2,in_progress:3,resolved:4};
+const prog=c=>`<div class="mp">${[0,1,2,3].map(i=>`<i class="${i<(STAGE[c.status]||1)?"on":""}"></i>`).join("")}</div>`;
+// waste type -> [label, which bin]
+const WT={plastic:["Plastic","dry"],paper_cardboard:["Paper and cardboard","dry"],glass:["Glass","dry"],metal:["Metal","dry"],organic_food:["Food and organic waste","wet"],e_waste:["E-waste","hazard"],hazardous:["Hazardous waste","hazard"],textile:["Textile","dry"],construction_debris:["Construction debris","dry"],sanitary_medical:["Sanitary or medical waste","hazard"],other:["Other waste","dry"]};
+const BIN={wet:["Green bin","#0E8F6B"],dry:["Blue bin","#2563EB"],hazard:["Red bin","#D64545"]};
+const wasteBlock=c=>!(c.wasteTypes&&c.wasteTypes.length)?"":`<div style="margin-top:8px"><span class="mt">Waste found in the photo</span><div>${c.wasteTypes.map(w=>{const[n,b]=WT[w.type]||[w.type,"dry"],[bn,bc]=BIN[b];return`<span class="wt" style="--c:${bc}"><i></i><b>${n}</b>${w.items?`<small>${esc(w.items)}</small>`:""}<small>· ${bn}</small></span>`}).join("")}</div></div>`;
+const pills=c=>`<span class="pill s-${c.status}">${cap(c.status)}</span> ${c.severity?`<span class="pill sv sv-${c.severity}">${cap(c.severity)}</span>`:""}`;
+
+async function boot(){
+  try{me=token?await api("me"):null}catch{me=null}
+  go("home");
+  const sp=$("#splash");
+  if(sessionStorage.seen){sp.remove()}else{sessionStorage.seen=1;setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)},1200)}
+}
+async function loadStats(){
+  try{const s=await (await fetch("/api/stats")).json();const t=$("#trust");
+    if(t&&s.total>0)t.innerHTML=`<div><b>${s.total}</b>reports filed</div><div><b>${s.resolved}</b>resolved</div><div><b>${s.open}</b>open now</div>`}catch{}
+}
+function go(v){
+  view=v;window.scrollTo(0,0);
+  const t=me?[["home","Home"],["report","Report issue"],["mine","My complaints"],["pickup","Pickup"],...(me.role==="admin"?[["admin","Dashboard"]]:[]),["out","Log out"]]:[["home","Home"],["auth","Log in"],["auth","Get started","cta"]];
+  $("#nav").innerHTML=t.map(([k,l,c])=>`<button data-v="${k}" class="${c||""} ${k===v&&!c?"on":""}">${l}</button>`).join("");
+  ({home:homeView,auth:authView,report:reportView,mine:mineView,pickup:pickupView,admin:adminView})[v]();
+  if(v==="home")loadStats();
+}
+$("#nav").onclick=e=>{const k=e.target.dataset.v;if(!k)return;if(k==="out"){localStorage.removeItem("t");token="";me=null;go("home")}else go(k)};
+$("#home").onclick=()=>go("home");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(me||b.dataset.go==="home"?b.dataset.go:"auth")});
+
+function homeView(){
+  app.innerHTML=`<header class="hero"><div class="wrap"><div>
+    <h1>Clean streets start with <span>one photo.</span></h1>
+    <p class="lead">Snap it, pin it, send it. Our AI sorts every complaint, sends it to the right crew, and checks the cleanup photo before closing the case.</p>
+    <div class="cta-row"><button class="btn p" data-go="report">Report an issue</button><button class="btn o" data-go="mine">Track my complaints</button></div>
+    <div class="trust" id="trust"><div><b>30 sec</b>to file a report</div><div><b>50 m</b>duplicates auto-merged</div><div><b>2 checks</b>AI sorts, AI verifies</div></div></div>
+    <div class="phone" aria-label="Example complaint"><div class="ph-top"><span>Example · <b style="color:var(--ink)">Civil Lines</b></span><span class="pill s-in_progress">In progress</span></div>
+      <div class="img"><span class="chip">Overflowing bin · High</span><i></i><i></i><i></i></div>
+      <ul class="steps"><li class="d"><div>Reported<small>Photo and pin received</small></div></li><li class="d"><div>AI classified<small>Merged with nearby reports</small></div></li><li class="c"><div>Crew assigned<small>Zone team is on the way</small></div></li><li><div>Cleanup verified<small>Waiting for the proof photo</small></div></li></ul></div>
+  </div></header>
+  <section class="how"><div class="wrap"><div class="head"><h2>From photo to cleaned street</h2><p>No forms to chase and no call centre. Every step is automatic, and people step in only when the AI is unsure.</p></div>
+    <div class="g4"><div class="it"><span class="n">1</span><h3>Report</h3><p>Add a photo, drop a pin and describe it. It takes about 30 seconds.</p></div>
+    <div class="it"><span class="n">2</span><h3>AI sorts</h3><p>Category and severity are set automatically, and repeat reports are merged.</p></div>
+    <div class="it"><span class="n">3</span><h3>Crew fixes</h3><p>The zone team gets the job with location and photo, most urgent first.</p></div>
+    <div class="it"><span class="n">4</span><h3>AI verifies</h3><p>A before and after photo check closes the complaint for you.</p></div></div></div></section>
+  <section><div class="wrap"><div class="head"><h2>Segregate right, waste less</h2><p>Three bins keep recyclables clean and hazardous waste out of landfills.</p></div><div class="g3">
+    <div class="bin"><div class="top" style="background:var(--green)"><h3>Wet waste</h3><p>Green bin</p></div><ul><li>Food scraps and peels</li><li>Tea leaves and coffee grounds</li><li>Garden trimmings</li><li>Compost it at home if you can</li></ul></div>
+    <div class="bin"><div class="top" style="background:var(--blue)"><h3>Dry waste</h3><p>Blue bin</p></div><ul><li>Paper and cardboard</li><li>Plastic, metal and glass</li><li>Rinse containers first</li><li>Keep it dry so it can be recycled</li></ul></div>
+    <div class="bin"><div class="top" style="background:var(--red)"><h3>Hazardous waste</h3><p>Red bin</p></div><ul><li>Batteries and bulbs</li><li>Expired medicine</li><li>Paint and chemicals</li><li>Hand e-waste to authorised collectors</li></ul></div></div></div></section>`;
+}
+
+function authView(){
+  app.innerHTML=page(`<div class="head"><h2>Welcome to SafaiSetu</h2><p>The first account ever created becomes the admin.</p></div><div class="card" style="max-width:440px">
+    <label class="t">Full name <span style="font-weight:400;color:var(--mute)">(sign up only)</span></label><input type="text" id="nm">
+    <label class="t">Email</label><input type="email" id="em"><label class="t">Password (6+ characters)</label><input type="password" id="pw">
+    <div style="display:flex;gap:10px;margin-top:22px"><button class="btn p" id="li">Log in</button><button class="btn o" id="su">Sign up</button></div><div id="m"></div></div>`);
+  const run=p=>async()=>{try{const d=await api(p,{name:$("#nm").value,email:$("#em").value,password:$("#pw").value});token=d.token;localStorage.t=token;me=d.user;go("report")}catch(e){say(e.message,1)}};
+  $("#li").onclick=run("login");$("#su").onclick=run("register");
+}
+
+function reportView(){
+  app.innerHTML=page(`<div class="head"><h2>Report a waste issue</h2><p>Add a photo and pin the spot. The AI does the sorting.</p></div><div class="two">
+    <div class="card"><label class="t">Photo</label><label class="drop" id="drop"><input type="file" id="ph" accept="image/*"><span id="dropTxt" style="display:contents"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b style="color:var(--ink)">Add a photo</b><span style="font-size:.85rem">Tap to take one or choose from your gallery</span></span></label>
+    <label class="t">Location · tap the map to drop a pin</label><div id="map"></div><button class="btn o" id="loc" style="margin-top:10px;padding:.55rem 1rem">Use my current location</button>
+    <label class="t">Details <span style="font-weight:400;color:var(--mute)">(optional)</span></label><textarea id="ds" rows="3" placeholder="e.g. The bin near the main gate has been overflowing for two days"></textarea>
+    <button class="btn p" id="go" style="margin-top:20px">Send report</button><div id="m"></div></div>
+    <aside class="card note"><h3>What happens next</h3><ul><li>Only photos that clearly show waste are accepted. Selfies, screenshots and AI images are turned down.</li><li>The AI lists the kinds of waste it finds and which bin each one goes in.</li><li>It also sets a category and severity within seconds.</li><li>If the same issue is already reported within 50 m, yours is merged so the crew acts faster.</li><li>Follow every step under "My complaints".</li><li>A cleanup photo is checked before anything is marked resolved.</li></ul></aside></div>`);
+  const map=L.map("map").setView(CENTER,14);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+  let pin=null,mk=null;const setPin=ll=>{pin=ll;mk?mk.setLatLng(ll):(mk=L.marker(ll).addTo(map))};
+  map.on("click",e=>setPin(e.latlng));
+  $("#loc").onclick=()=>navigator.geolocation.getCurrentPosition(p=>{const ll={lat:p.coords.latitude,lng:p.coords.longitude};setPin(ll);map.setView(ll,17)},()=>say("Location is blocked. Tap the map instead.",1));
+  $("#ph").onchange=e=>{const f=e.target.files[0];if(f)$("#dropTxt").innerHTML=`<img alt="Your photo" src="${URL.createObjectURL(f)}">`}; // keep the file input itself, only change the preview
+  $("#go").onclick=async()=>{
+    const f=$("#ph").files[0];if(!f)return say("Add a photo of the issue.",1);if(!pin)return say("Drop a pin on the map first.",1);
+    $("#go").disabled=true;say("Uploading and analysing with AI…");
+    try{const c=await api("complaints",{description:$("#ds").value,lat:pin.lat,lng:pin.lng,photo:await shrink(f)});
+      $("#m").innerHTML=`<div class="msg"><div style="margin-bottom:8px">${pills(c)} <b>${cap(c.category)}</b></div>${esc(c.autoResponse)}${wasteBlock(c)}<div style="margin-top:10px"><a href="#" id="see" style="color:var(--green-d);font-weight:700">View in My complaints →</a></div></div>`;
+      $("#see").onclick=e=>{e.preventDefault();go("mine")};toast("Report sent. Thank you!");
+    }catch(e){say(e.message,1)}
+    $("#go").disabled=false;
+  };
+}
+
+const card=(c,extra="")=>`<div class="card row"><img src="${esc(c.photo)}" alt="Complaint photo"><div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:1.05rem">${cap(c.category)}</b>${pills(c)}${c.upvotes?`<span class="mt">+${c.upvotes} merged</span>`:""}</div>${prog(c)}
+  ${c.description?`<div class="mt">${esc(c.description)}</div>`:""}${c.autoResponse?`<div style="margin-top:6px">${esc(c.autoResponse)}</div>`:""}${wasteBlock(c)}
+  ${c.proofPhoto?`<div class="mt" style="margin-top:6px">Cleanup checked by AI: ${pretty(c.verification)} · <a href="${esc(c.proofPhoto)}" target="_blank" rel="noopener">proof photo</a></div>`:""}
+  <div class="mt" style="margin-top:6px">${new Date(c.createdAt).toLocaleString()} · ${esc((c.zone||"—").replace("Z","Zone ").replace("_",", "))}</div>${extra}</div></div>`;
+
+async function mineView(){
+  app.innerHTML=page(`<div class="head"><h2>My complaints</h2><p>Every report you filed and where it stands.</p></div><div id="l" class="mt">Loading…</div>`);
+  try{const d=await api("complaints/mine");$("#l").outerHTML=d.length?d.map(c=>card(c)).join(""):`<div class="card">Nothing reported yet. <a href="#" id="gr" style="color:var(--green-d);font-weight:700">File your first complaint →</a></div>`;const g=$("#gr");if(g)g.onclick=e=>{e.preventDefault();go("report")}}catch(e){$("#l").textContent=e.message}
+}
+
+async function pickupView(){
+  app.innerHTML=page(`<div class="head"><h2>Request a waste pickup</h2><p>Bulk items, e-waste or garden waste? Book a slot.</p></div><div class="card" style="max-width:520px">
+    <label class="t">Waste type</label><select id="wt"><option>Household</option><option>Bulk / furniture</option><option>E-waste</option><option>Garden waste</option><option>Construction debris</option></select>
+    <label class="t">Address</label><input type="text" id="ad"><label class="t">Preferred date</label><input type="date" id="dt" min="${new Date().toISOString().slice(0,10)}">
+    <button class="btn p" id="go" style="margin-top:20px">Request pickup</button><div id="m"></div></div><div id="l"></div>`);
+  const list=async()=>$("#l").innerHTML=(await api("pickups/mine")).map(p=>`<div class="card" style="padding:18px"><b>${esc(p.wasteType)}</b> · ${esc(p.date)} <span class="pill s-in_progress">${esc(p.status)}</span><div class="mt">${esc(p.address)}</div></div>`).join("");
+  $("#go").onclick=async()=>{try{await api("pickups",{wasteType:$("#wt").value,address:$("#ad").value,date:$("#dt").value});say("Pickup requested.");list()}catch(e){say(e.message,1)}};list();
+}
+
+const SEVC={low:"#0E8F6B",medium:"#F5A524",high:"#E5652A",critical:"#D64545"};
+async function adminView(){
+  app.innerHTML=page(`<div class="head"><h2>Admin dashboard</h2><p>Live view of every complaint, hotspot and zone.</p></div><div id="st" class="stats"></div>
+    <div class="dash"><div><div class="card"><div id="map"></div><div id="hs" class="mt" style="margin-top:10px"></div></div><div class="card"><h3 style="font-size:1.25rem;margin-bottom:6px">Zone cleanliness ranking</h3><div class="mt" style="margin-bottom:8px">Open issues pull a zone's score down, resolved ones lift it.</div><div id="wl"></div></div></div>
+    <div><div class="fil" id="fil"></div><div id="l"></div></div></div>`);
+  let data;try{data=await api("complaints")}catch(e){return $("#l").textContent=e.message}
+  let filter="all";const rank={critical:0,high:1,medium:2,low:3};
+  const open=data.filter(c=>c.status!=="resolved"),cnt=s=>data.filter(c=>c.status===s).length;
+  $("#st").innerHTML=[["Open",open.length],["In progress",cnt("in_progress")],["Needs review",cnt("needs_review")],["Resolved",cnt("resolved")]].map(([l,n])=>`<div class="card"><b>${n}</b><span>${l}</span></div>`).join("");
+  const draw=()=>{
+    $("#fil").innerHTML=[["all","All"],["routed","Routed"],["in_progress","In progress"],["needs_review","Needs review"],["resolved","Resolved"]].map(([k,l])=>`<button data-f="${k}" class="${k===filter?"on":""}">${l}</button>`).join("");
+    const rows=data.filter(c=>filter==="all"||c.status===filter).sort((a,b)=>(rank[a.severity]??4)-(rank[b.severity]??4));
+    $("#l").innerHTML=rows.length?rows.map(c=>card(c,c.status==="resolved"?"":`<div class="adm"><span>Cleanup proof:</span><input type="file" accept="image/*" data-proof="${c.id}"><select data-st="${c.id}"><option value="">Set status…</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>`)).join(""):`<div class="card">No complaints here yet.</div>`;
+  };
+  $("#fil").onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;draw()}};draw();
+  $("#l").onchange=async e=>{
+    const id=e.target.dataset.proof||e.target.dataset.st;
+    try{if(e.target.dataset.st&&e.target.value){await api(`complaints/${id}/status`,{status:e.target.value});return adminView()}
+      if(e.target.dataset.proof&&e.target.files[0]){e.target.disabled=true;toast("AI is comparing before and after photos…");
+        const r=await api(`complaints/${id}/proof`,{photo:await shrink(e.target.files[0])});alert(`AI verdict: ${pretty(r.verdict)} — ${r.reason}\nStatus is now: ${pretty(r.status)}`);adminView()}
+    }catch(err){alert(err.message)}
+  };
+  const map=L.map("map").setView(CENTER,13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+  const pts=[];open.forEach(c=>{pts.push([c.lat,c.lng]);L.circleMarker([c.lat,c.lng],{radius:9,color:"#fff",weight:2,fillColor:SEVC[c.severity]||"#888",fillOpacity:1}).addTo(map).bindPopup(cap(c.category))});
+  if(pts.length)map.fitBounds(pts,{maxZoom:16,padding:[30,30]});
+  const cells={};open.filter(c=>!c.duplicateOf).forEach(c=>(cells[`${Math.round(c.lat/.005)}_${Math.round(c.lng/.005)}`]??=[]).push(c));
+  const hot=Object.values(cells).filter(a=>a.length>=3);
+  hot.forEach(a=>L.circle([a.reduce((s,c)=>s+c.lat,0)/a.length,a.reduce((s,c)=>s+c.lng,0)/a.length],{radius:300,color:"#D64545",fillOpacity:.18,weight:1}).addTo(map));
+  $("#hs").textContent=`${open.length} open complaints · ${hot.length} hotspot${hot.length===1?"":"s"} (3+ open issues within about 500 m)`;
+  const Z={},W={critical:3,high:2,medium:1,low:.5};data.forEach(c=>(Z[c.zone||"—"]??=[]).push(c));
+  const zr=Object.entries(Z).map(([z,l])=>{const res=l.filter(c=>c.status==="resolved").length,op=l.length-res,pen=l.filter(c=>c.status!=="resolved").reduce((s,c)=>s+(W[c.severity]??1),0);return{z,op,res,score:Math.max(0,Math.min(100,Math.round(90-pen*9-op*3+res*4)))}}).sort((a,b)=>b.score-a.score).slice(0,6);
+  const col=s=>s>=80?"var(--green)":s>=50?"var(--gold)":"var(--red)";
+  $("#wl").innerHTML=zr.length?zr.map((r,i)=>`<div class="wr"><span class="rk">${i+1}</span><div><b>${esc(r.z.replace("Z","Zone ").replace("_",", "))}</b><div class="bar2"><b style="width:${r.score}%;background:${col(r.score)}"></b></div><small>${r.op} open · ${r.res} resolved</small></div><span class="sc" style="color:${col(r.score)}">${r.score}</span></div>`).join(""):`<div class="mt">No data yet.</div>`;
+}
+boot();
+</script>
+</body>
+</html>
