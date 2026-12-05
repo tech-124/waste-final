@@ -1,0 +1,104 @@
+{
+  "users": [
+    {
+      "id": "0351e65b-355a-480e-9937-f2c1ae2d1e84",
+      "name": "prince gupta",
+      "email": "pg691734",
+      "salt": "2b1ebfe4355960ca",
+      "pass": "200ef1175ef54c08d9ae96a4e5865051054e87a545d8916fed5b4f779a4f2230",
+      "role": "admin"
+    }
+  ],
+  "sessions": {
+    "76673fe7c0abf53c883ff783170f7af2ff0fd9351ce4ca22": "0351e65b-355a-480e-9937-f2c1ae2d1e84"
+  },
+  "complaints": [
+    {
+      "id": "4832cace-b421-4c12-9860-ec4d36f209e9",
+      "userId": "0351e65b-355a-480e-9937-f2c1ae2d1e84",
+      "description": "2 days",
+      "lat": 26.464967835539657,
+      "lng": 80.29293258457517,
+      "photo": "/uploads/6a344d1039cdd646.jpeg",
+      "photoHash": "281361c19f8d8967fd7ca9406edf0f8f2a0c70c0538bc9df2be912f493828f36",
+      "upvotes": 0,
+      "createdAt": "2026-10-11T12:08:28.982Z",
+      "category": "other",
+      "severity": "medium",
+      "autoResponse": "Thanks! Your report was received and our team will review it shortly.",
+      "zone": "Z26.46_80.29",
+      "wasteTypes": [
+        {
+          "type": "plastic",
+          "items": "snack wrappers, empty packaging, plastic bottle"
+        },
+        {
+          "type": "paper_cardboard",
+          "items": "crumpled paper, brown paper bag"
+        }
+      ],
+      "status": "in_progress",
+      "proofPhoto": "/uploads/d7bd3c490e20bded.jpeg",
+      "resolvedAt": "2026-10-12T15:24:20.069Z",
+      "verification": "not_resolved"
+    },
+    {
+      "id": "f0855549-50cb-4d71-ac91-ecfbf693db71",
+      "userId": "0351e65b-355a-480e-9937-f2c1ae2d1e84",
+      "description": "clean this city",
+      "lat": 26.46518111592189,
+      "lng": 80.2925209088065,
+      "photo": "/uploads/ae5d16d489b7c09c.jpeg",
+      "photoHash": "85a46530b528bc276be6f3118b3d11604b14c36239958b3b0562b36a39abb4d8",
+      "upvotes": 0,
+      "createdAt": "2026-10-14T16:47:27.944Z",
+      "category": "overflowing_bin",
+      "severity": "low",
+      "autoResponse": "Thank you for reporting this issue. Our local sanitation team has been alerted to collect and clear this waste promptly.",
+      "zone": "Z26.47_80.29",
+      "wasteTypes": [
+        {
+          "type": "plastic",
+          "items": "bottles, bags, wrappers, bottle caps"
+        },
+        {
+          "type": "textile",
+          "items": "fabric strap"
+        }
+      ],
+      "status": "resolved",
+      "proofPhoto": "/uploads/c2bbab0dc661bef4.jpeg",
+      "verification": "resolved",
+      "resolvedAt": "2026-10-17T11:40:49.036Z"
+    },
+    {
+      "id": "70f29b02-dc41-4523-a20b-6fbfef2939f2",
+      "userId": "0351e65b-355a-480e-9937-f2c1ae2d1e84",
+      "description": "t",
+      "lat": 26.465132463034042,
+      "lng": 80.29236056543755,
+      "photo": "/uploads/8d2604c9058e2559.jpeg",
+      "photoHash": "7beaf039c520347d0bbdbe6fb7807d0225941888461354c3a23e1e217e21f20e",
+      "upvotes": 0,
+      "createdAt": "2026-10-21T12:44:27.816Z",
+      "category": "other",
+      "severity": "medium",
+      "autoResponse": "Thanks! Your report was received and our team will review it shortly.",
+      "zone": "Z26.47_80.29",
+      "wasteTypes": [],
+      "photoFlag": "Garbage not clearly visible (AI saw: A completely black and underexposed image with no visible objects or details.)",
+      "status": "needs_review"
+    }
+  ],
+  "pickups": [
+    {
+      "id": "36dc3334-3f96-464d-8db1-e20206b44768",
+      "userId": "0351e65b-355a-480e-9937-f2c1ae2d1e84",
+      "wasteType": "Construction debris",
+      "address": "138/12 Vijay Nagar, Kanpur ",
+      "date": "0008-10-21",
+      "status": "pending",
+      "createdAt": "2026-10-17T11:54:51.246Z"
+    }
+  ]
+}
