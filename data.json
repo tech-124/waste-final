@@ -6,11 +6,21 @@
       "email": "pg691734",
       "salt": "2b1ebfe4355960ca",
       "pass": "200ef1175ef54c08d9ae96a4e5865051054e87a545d8916fed5b4f779a4f2230",
+      "role": "citizen"
+    },
+    {
+      "id": "d5fde7dc-7768-427c-b032-7f33a4ddeb71",
+      "name": "khan",
+      "email": "khan@786",
+      "salt": "c9f0d3cdf0b39f12",
+      "pass": "fa2834c2de5f524ecdef2ae1e1950c27dab20544c3e19027344237991ea5b870",
       "role": "admin"
     }
   ],
   "sessions": {
-    "76673fe7c0abf53c883ff783170f7af2ff0fd9351ce4ca22": "0351e65b-355a-480e-9937-f2c1ae2d1e84"
+    "76673fe7c0abf53c883ff783170f7af2ff0fd9351ce4ca22": "0351e65b-355a-480e-9937-f2c1ae2d1e84",
+    "dad1e28122cd95530d1d630056d7b022f3c9982003e75e54": "d5fde7dc-7768-427c-b032-7f33a4ddeb71",
+    "649b107c58a872dfb0ce2aac90ea15ff4a12ed0f439933cf": "d5fde7dc-7768-427c-b032-7f33a4ddeb71"
   },
   "complaints": [
     {
